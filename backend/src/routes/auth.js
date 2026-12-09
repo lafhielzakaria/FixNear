@@ -8,7 +8,7 @@ const router = Router();
 
 router.post('/register', validateRegister, asyncHandler(registerUser));
 router.post('/login', validateLogin, asyncHandler(login));
-router.post('/logout', auth(), logout);
-router.get('/me', auth(), getMe);
+router.post('/logout', auth(['client', 'technician']), logout);
+router.get('/me', auth(['client', 'technician']), getMe);
 
 export default router;
