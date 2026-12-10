@@ -1,0 +1,96 @@
+name: Jira issue sync
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - dev
+      - main
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+      - closed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jira-sync-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  sync-jira:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update linked Jira issue
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${JIRA_BASE_URL:-}" || -z "${JIRA_USER_EMAIL:-}" || -z "${JIRA_API_TOKEN:-}" ]]; then
+            echo "::error::Configure JIRA_BASE_URL, JIRA_USER_EMAIL and JIRA_API_TOKEN in GitHub Actions secrets."
+            exit 1
+          fi
+
+          ISSUE_KEY="$(printf '%s\n%s' "${BRANCH_NAME:-}" "${PR_TITLE:-}" | grep -Eo 'FIX-[0-9]+' | head -n 1 || true)"
+          if [[ -z "$ISSUE_KEY" ]]; then
+            echo "No Jira key (FIX-123) found in branch name or pull request title; skipping."
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            TARGET_STATUS="En cours"
+          elif [[ "$EVENT_NAME" == "pull_request" && "${{ github.event.action }}" == "closed" ]]; then
+            if [[ "$PR_MERGED" == "true" ]]; then
+              TARGET_STATUS="Terminé"
+            else
+              TARGET_STATUS="En cours"
+            fi
+          else
+            TARGET_STATUS="Revue en cours"
+          fi
+
+          BASE_URL="${JIRA_BASE_URL%/}"
+          AUTH=(-u "$JIRA_USER_EMAIL:$JIRA_API_TOKEN")
+          CURRENT_STATUS="$(curl --fail --silent --show-error "${AUTH[@]}" \
+            -H "Accept: application/json" \
+            "$BASE_URL/rest/api/3/issue/$ISSUE_KEY?fields=status" | jq -r '.fields.status.name // empty')"
+
+          if [[ "$CURRENT_STATUS" == "$TARGET_STATUS" ]]; then
+            echo "$ISSUE_KEY is already in '$TARGET_STATUS'; nothing to change."
+            exit 0
+          fi
+
+          TRANSITIONS="$(curl --fail --silent --show-error "${AUTH[@]}" \
+            -H "Accept: application/json" \
+            "$BASE_URL/rest/api/3/issue/$ISSUE_KEY/transitions")"
+
+          TRANSITION_ID="$(jq -r --arg target "$TARGET_STATUS" \
+            '.transitions[] | select(.to.name == $target) | .id' <<< "$TRANSITIONS" | head -n 1)"
+
+          if [[ -z "$TRANSITION_ID" ]]; then
+            echo "::error::No available Jira transition from '$CURRENT_STATUS' to '$TARGET_STATUS' for $ISSUE_KEY."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error "${AUTH[@]}" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -X POST \
+            --data "$(jq -n --arg id "$TRANSITION_ID" '{transition:{id:$id}}')" \
+            "$BASE_URL/rest/api/3/issue/$ISSUE_KEY/transitions" >/dev/null
+
+          echo "Updated $ISSUE_KEY: '$CURRENT_STATUS' -> '$TARGET_STATUS'."
