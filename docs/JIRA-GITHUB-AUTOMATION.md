@@ -10,12 +10,12 @@ The GitHub Actions workflow at `.github/workflows/jira-sync.yml` updates a Jira 
 
 | GitHub event | Jira status |
 | --- | --- |
-| Push to a non-`main` branch | En cours |
-| Pull request opened, reopened, synchronized, or marked ready for review | Revue en cours |
-| Pull request merged | Terminé |
+| Push to a feature branch (excluding `main` and `dev`) | En cours |
+| Pull request opened, reopened, synchronized, or marked ready for review (target: `dev` or `main`) | Revue en cours |
+| Pull request merged into `dev` or `main` | Terminé |
 | Pull request closed without merge | En cours |
 
-The key is detected from the branch name first, then the pull request title. Use names such as `feature/FIX-17-nearby-interventions` and titles such as `FIX-17 Add nearby interventions search`.
+Pull requests targeting `dev` and `main` are monitored. Merging a feature branch into `dev` moves its linked Jira issue to `Terminé`. Ordinary pushes to `dev` are intentionally ignored so they cannot overwrite that completed status. The key is detected from the source branch name first, then the pull request title. Use names such as `feature/FIX-17-nearby-interventions` and titles such as `FIX-17 Add nearby interventions search`.
 
 The workflow reads the issue's available Jira transitions before changing status. It skips issues already in the target status and fails with a clear error if Jira does not offer the expected transition.
 
