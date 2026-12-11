@@ -12,6 +12,10 @@ export async function getInterventions(req, res) {
     interventions = await interventionService.findByTechnician(technicianId);
   } else if (siteId) {
     interventions = await interventionService.findBySite(siteId);
+  } else if (req.user.role === 'technician') {
+    interventions = await interventionService.findUnassigned();
+  } else if (req.user.role === 'client') {
+    interventions = await interventionService.findByClient(req.user.id);
   } else {
     interventions = await interventionService.findAll();
   }
@@ -77,6 +81,50 @@ export async function assignTechnician(req, res) {
   res.json({ success: true, intervention });
 }
 
+export async function takeIntervention(req, res) {
+  const technicianId = req.user.id;
+
+  // Check if technician already has a non-done intervention
+  const activeInterventions = await interventionService.findByTechnicianActive(technicianId);
+  if (activeInterventions.length > 0) {
+    throw badRequest('You already have an active intervention. Complete it first.');
+  }
+
+  const intervention = await interventionService.assignTechnician(req.params.id, technicianId);
+  if (!intervention) throw notFound('Intervention not found');
+
+  res.json({ success: true, intervention });
+}
+export async function addNote(req, res) {
+  const { note } = req.body;
+  if (!note || String(note).trim().length === 0) throw badRequest('Note is required');
+
+  const intervention = await interventionService.addNote(req.params.id, String(note).trim());
+  if (!intervention) throw notFound('Intervention not found');
+
+  res.json({ success: true, intervention });
+}
+export async function deleteNote(req, res) {
+  const intervention = await interventionService.deleteNote(req.params.id, req.params.noteId);
+  if (!intervention) throw notFound('Intervention not found');
+  res.json({ success: true, intervention });
+}
+
+export async function editNote(req, res) {
+  const { text } = req.body;
+  if (!text || String(text).trim().length === 0) throw badRequest('Note text is required');
+
+  const intervention = await interventionService.editNote(req.params.id, req.params.noteId, String(text).trim());
+  if (!intervention) throw notFound('Intervention not found');
+
+  res.json({ success: true, intervention });
+}
+export async function clearNotes(req, res) {
+  const intervention = await interventionService.clearNotes(req.params.id);
+  if (!intervention) throw notFound('Intervention not found');
+
+  res.json({ success: true, intervention });
+}
 export async function updateInterventionStatus(req, res) {
   const { status } = req.body;
   

@@ -1,23 +1,175 @@
+import mongoose from 'mongoose';
 import Intervention from '../models/Intervention.js';
 
 export const interventionService = {
-  findAll: () => Intervention.find().populate('site').populate('technicianId', 'name email').sort({ createdAt: -1 }),
-  
-  findById: id => Intervention.findById(id).populate('site').populate('technicianId', 'name email'),
-  
-  findByTechnician: technicianId => Intervention.find({ technicianId }).populate('site').sort({ createdAt: -1 }),
-  
-  findBySite: siteId => Intervention.find({ site: siteId }).populate('technicianId', 'name email').sort({ createdAt: -1 }),
-  
-  findUnassigned: () => Intervention.find({ status: 'notAssigned' }).populate('site').sort({ createdAt: -1 }),
-  
+  findByClient: async clientId => {
+    return Intervention.aggregate([
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $match: { 'site.client': new mongoose.Types.ObjectId(clientId) } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $sort: { createdAt: -1 } }
+    ]);
+  },
+
+  findAll: async () => {
+    return Intervention.aggregate([
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $sort: { createdAt: -1 } }
+    ]);
+  },
+
+  findById: async id => {
+    const results = await Intervention.aggregate([
+      { $match: { _id: new mongoose.Types.ObjectId(id) } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return results[0] || null;
+  },
+
+  findByTechnicianActive: async technicianId => {
+    const results = await Intervention.aggregate([
+      { $match: { technicianId: new mongoose.Types.ObjectId(technicianId), status: { $ne: 'done' } } }
+    ]);
+    return results;
+  },
+
+  findByTechnician: async technicianId => {
+    return Intervention.aggregate([
+      { $match: { technicianId: new mongoose.Types.ObjectId(technicianId) } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $sort: { createdAt: -1 } }
+    ]);
+  },
+
+  findBySite: async siteId => {
+    return Intervention.aggregate([
+      { $match: { site: new mongoose.Types.ObjectId(siteId) } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $sort: { createdAt: -1 } }
+    ]);
+  },
+
+  findUnassigned: async () => {
+    return Intervention.aggregate([
+      { $match: { status: 'notAssigned' } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $sort: { createdAt: -1 } }
+    ]);
+  },
+
   create: data => Intervention.create(data),
-  
-  update: (id, updates) => Intervention.findByIdAndUpdate(id, updates, { new: true, runValidators: true }).populate('site').populate('technicianId', 'name email'),
-  
-  assignTechnician: (id, technicianId) => Intervention.findByIdAndUpdate(id, { technicianId, status: 'assigned' }, { new: true, runValidators: true }).populate('site').populate('technicianId', 'name email'),
-  
-  updateStatus: (id, status) => Intervention.findByIdAndUpdate(id, { status }, { new: true, runValidators: true }).populate('site').populate('technicianId', 'name email'),
-  
+
+  update: async (id, updates) => {
+    const result = await Intervention.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
+  assignTechnician: async (id, technicianId) => {
+    const result = await Intervention.findByIdAndUpdate(id, { technicianId, status: 'assigned' }, { new: true, runValidators: true });
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
+  addNote: async (id, note) => {
+    const result = await Intervention.findByIdAndUpdate(id, { $push: { notes: { text: note } } }, { new: true, runValidators: true });
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
+  deleteNote: async (id, noteId) => {
+    const result = await Intervention.findByIdAndUpdate(id, { $pull: { notes: { _id: noteId } } }, { new: true, runValidators: true });
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
+  clearNotes: async id => {
+    const result = await Intervention.findByIdAndUpdate(id, { $set: { notes: [] } }, { new: true, runValidators: true });
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
+  editNote: async (id, noteId, text) => {
+    const result = await Intervention.findOneAndUpdate(
+      { _id: id, 'notes._id': noteId },
+      { $set: { 'notes.$.text': text } },
+      { new: true, runValidators: true }
+    );
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
+  updateStatus: async (id, status) => {
+    const result = await Intervention.findByIdAndUpdate(id, { status }, { new: true, runValidators: true });
+    if (!result) return null;
+    const populated = await Intervention.aggregate([
+      { $match: { _id: result._id } },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } }
+    ]);
+    return populated[0] || null;
+  },
+
   delete: id => Intervention.findByIdAndDelete(id)
 };

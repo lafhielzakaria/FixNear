@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
+
 const baseUrl = 'http://localhost:3000/api/auth';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'client' });
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
-    setLoading(true);
     setError('');
 
     try {
@@ -29,8 +28,6 @@ export default function RegisterPage() {
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Unable to register');
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -54,7 +51,7 @@ export default function RegisterPage() {
 
           <label>
             Password
-            <input type="password" minLength="6" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })}  />
+            <input type="password" minLength="7" value={form.password} onChange={event => setForm({ ...form, password: event.target.value })} />
           </label>
 
           <label>
@@ -67,9 +64,7 @@ export default function RegisterPage() {
 
           {error && <div className="auth-error">{error}</div>}
 
-          <button className="auth-button" disabled={loading}>
-            {loading ? 'Creating account...' : 'Create account'}
-          </button>
+          <button className="auth-button" type="submit">Create account</button>
         </form>
 
         <p className="auth-link">

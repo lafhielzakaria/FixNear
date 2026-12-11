@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout';
+
 const baseUrl = 'http://localhost:3000/api/auth';
+
 export default function LoginPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
-    setLoading(true);
     setError('');
 
     try {
@@ -28,8 +28,6 @@ export default function LoginPage() {
       navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Unable to login');
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -54,6 +52,7 @@ export default function LoginPage() {
             Password
             <input
               type="password"
+               minLength="7"
               value={form.password}
               onChange={(event) => setForm({ ...form, password: event.target.value })}
             />
@@ -61,9 +60,7 @@ export default function LoginPage() {
 
           {error && <div className="auth-error">{error}</div>}
 
-          <button className="auth-button" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
+          <button className="auth-button" type="submit">Sign in</button>
         </form>
 
         <p className="auth-link">
