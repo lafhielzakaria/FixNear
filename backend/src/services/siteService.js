@@ -62,7 +62,7 @@ export const siteService = {
   async updateSite(siteId, clientId, updates) {
     const site = await siteRepository.findById(siteId);
     if (!site) throw notFound('Site not found');
-    if (site.client.toString() !== clientId) throw forbidden('You cannot modify this site');
+    if (site.client._id.toString() !== clientId) throw forbidden('You cannot modify this site');
 
     const allowedUpdates = {};
 
@@ -73,7 +73,9 @@ export const siteService = {
     }
 
     if (updates.address !== undefined) {
-      throw badRequest('Address cannot be modified');
+      const address = String(updates.address).trim();
+      if (address.length < 5 || address.length > 255) throw badRequest('Address must contain between 5 and 255 characters');
+      allowedUpdates.address = address;
     }
 
     if (updates.sector !== undefined) {
@@ -108,7 +110,7 @@ export const siteService = {
   async deleteSite(siteId, clientId) {
     const site = await siteRepository.findById(siteId);
     if (!site) throw notFound('Site not found');
-    if (site.client.toString() !== clientId) throw forbidden('You cannot delete this site');
+    if (site.client._id.toString() !== clientId) throw forbidden('You cannot delete this site');
 
     await siteRepository.delete(siteId);
     return { success: true, message: 'Site deleted successfully' }
