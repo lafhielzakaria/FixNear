@@ -1,30 +1,5 @@
 import mongoose from 'mongoose';
 
-const historySchema = new mongoose.Schema(
-  {
-    action: {
-      type: String,
-      enum: ['created', 'assigned', 'started', 'completed'],
-      required: true
-    },
-    actor: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    },
-    status: {
-      type: String,
-      enum: ['notAssigned', 'assigned', 'in_progresse', 'done'],
-      required: true
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now
-    }
-  },
-  { _id: true }
-);
-
 const interventionSchema = new mongoose.Schema(
   {
     technicianId: {
@@ -32,17 +7,53 @@ const interventionSchema = new mongoose.Schema(
       ref: 'User',
       default: null
     },
-    history: {
-      type: [historySchema],
+    notes: {
+      type: [
+        new mongoose.Schema(
+          {
+            text: {
+              type: String,
+              required: [true, 'Note text is required'],
+              trim: true
+            }
+          },
+          { timestamps: true }
+        )
+      ],
       default: []
     },
-    description: {
+    history: {
+      type: [
+        new mongoose.Schema(
+          {
+            action: {
+              type: String,
+              enum: ['created', 'assigned', 'started', 'completed'],
+              required: true
+            },
+            actor: {
+              type: mongoose.Schema.Types.ObjectId,
+              ref: 'User',
+              required: true
+            },
+            status: {
+              type: String,
+              enum: ['notAssigned', 'assigned', 'in_progresse', 'done'],
+              required: true
+            }
+          },
+          { timestamps: true }
+        )
+      ],
+      default: []
+    },
+    description:{
       type: String,
       required: [true, 'Description is required'],
       trim: true,
       minlength: [10, 'Description must contain at least 10 characters'],
       maxlength: [500, 'Description cannot exceed 500 characters']
-    },
+    },                              
     site: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Site',

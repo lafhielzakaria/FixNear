@@ -8,6 +8,11 @@ import {
   createIntervention,
   updateIntervention,
   assignTechnician,
+  takeIntervention,
+  addNote,
+  deleteNote,
+  editNote,
+  clearNotes,
   updateInterventionStatus,
   deleteIntervention
 } from '../controllers/interventionController.js';
@@ -19,8 +24,12 @@ router.get('/:id/history', auth(['client', 'technician']), asyncHandler(getInter
 router.get('/:id', auth(['client', 'technician']), asyncHandler(getIntervention));
 router.post('/', auth(['client']), asyncHandler(createIntervention));
 router.patch('/:id', auth(['client']), asyncHandler(updateIntervention));
-router.patch('/:id/assign', auth(['technician']), asyncHandler(assignTechnician));
+router.patch('/:id/take', auth(['technician']), asyncHandler(takeIntervention));
 router.patch('/:id/status', auth(['technician']), asyncHandler(updateInterventionStatus));
+router.post('/:id/notes', auth(['technician']), asyncHandler(addNote));
+router.delete('/:id/notes', auth(['technician']), asyncHandler(clearNotes));
+router.delete('/:id/notes/:noteId', auth(['technician']), asyncHandler(deleteNote));
+router.patch('/:id/notes/:noteId', auth(['technician']), asyncHandler(editNote));
 router.delete('/:id', auth(['client']), asyncHandler(deleteIntervention));
 
 export default router;
