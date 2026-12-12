@@ -161,31 +161,31 @@ export default function InterventionPage() {
         <section className="interventions-hero">
           <div>
             <p className="interventions-eyebrow">CLIENT WORKSPACE</p>
-            <h1>Interventions</h1>
-            <p className="interventions-intro">Report a technical issue, follow its progress, and keep your sites running smoothly.</p>
+            <h1>My reports</h1>
+            <p className="interventions-intro">Tell us about a problem, follow updates, and keep your locations running smoothly.</p>
           </div>
           <div className="interventions-hero-note">
-            <span>YOUR REQUESTS</span>
+            <span>YOUR REPORTS</span>
             <strong>{interventions.length}</strong>
-            <small>Interventions recorded</small>
+            <small>Problems reported</small>
           </div>
         </section>
 
         <section className="intervention-stats">
           <article className="intervention-stat">
-            <span>Total requests</span>
+            <span>Total reports</span>
             <strong>{interventions.length}</strong>
-            <small>All your reported issues</small>
+            <small>All the problems you reported</small>
           </article>
           <article className="intervention-stat">
-            <span>Active requests</span>
+            <span>Being handled</span>
             <strong>{activeCount}</strong>
-            <small>Waiting or being handled</small>
+            <small>Waiting or being taken care of</small>
           </article>
           <article className="intervention-stat">
             <span>Completed</span>
             <strong>{completedCount}</strong>
-            <small>Successfully resolved</small>
+            <small>Problems taken care of</small>
           </article>
         </section>
 
@@ -207,7 +207,7 @@ export default function InterventionPage() {
 
             <form onSubmit={handleSubmit} className="intervention-form">
               <label>
-                Intervention title
+                Problem title
                 <input
                   type="text"
                   value={form.title}
@@ -220,14 +220,14 @@ export default function InterventionPage() {
               </label>
 
               <label>
-                Concerned site
+                Location
                 <select
                   value={form.site}
                   onChange={event => handleChange('site', event.target.value)}
                   required
                   disabled={Boolean(editingId)}
                 >
-                  <option value="">Choose a site</option>
+                  <option value="">Choose a location</option>
                   {sites.map(site => (
                     <option key={site._id} value={site._id}>
                       {site.name} — {site.address}
@@ -235,8 +235,8 @@ export default function InterventionPage() {
                   ))}
                 </select>
                 {editingId
-                  ? <small className="intervention-field-hint">The site cannot be changed after the request is created.</small>
-                  : sites.length === 0 && <small className="intervention-field-hint">Create a site before reporting an intervention.</small>}
+                  ? <small className="intervention-field-hint">The location cannot be changed after sending your report.</small>
+                  : sites.length === 0 && <small className="intervention-field-hint">Add a location before reporting a problem.</small>}
               </label>
 
               <label>
@@ -270,8 +270,8 @@ export default function InterventionPage() {
             <div className="intervention-list-heading">
               <div>
                 <p className="interventions-eyebrow">FOLLOW-UP</p>
-                <h2>My interventions</h2>
-                <p>Track the status of every request you have submitted.</p>
+                <h2>My reports</h2>
+                <p>See the latest update on every problem you have reported.</p>
               </div>
               <span className="intervention-count">{filteredInterventions.length} shown</span>
             </div>
@@ -281,15 +281,15 @@ export default function InterventionPage() {
                 type="search"
                 value={search}
                 onChange={event => setSearch(event.target.value)}
-                placeholder="Search by title or site..."
-                aria-label="Search interventions"
+                placeholder="Search by problem or location..."
+                aria-label="Search reports"
               />
-              <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter by status">
-                <option value="all">All statuses</option>
-                <option value="notAssigned">Waiting for technician</option>
-                <option value="assigned">Assigned</option>
-                <option value="in_progresse">In progress</option>
-                <option value="done">Completed</option>
+              <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter by update">
+                <option value="all">All updates</option>
+                <option value="notAssigned">Waiting for our team</option>
+                <option value="assigned">Team member assigned</option>
+                <option value="in_progresse">Being handled</option>
+                <option value="done">Resolved</option>
               </select>
             </div>
 
