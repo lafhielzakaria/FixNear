@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../layouts/AppLayout';
+import TechnicianDashboard from './TechnicianDashboard';
 
 const API_URL = 'http://localhost:3000/api/interventions';
 
@@ -13,7 +14,7 @@ export default function DashboardPage() {
 
     async function fetchInterventions() {
       const token = localStorage.getItem('auth_token');
-      const response = await fetch(API_URL, {
+      const response = await fetch(`${API_URL}?status=notAssigned`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.status === 401) {
@@ -47,7 +48,7 @@ export default function DashboardPage() {
       if (!response.ok) throw new Error(data.message || 'Unable to take intervention');
       setMessage('Intervention taken successfully');
       setTimeout(() => setMessage(''), 6000);
-      const refreshResponse = await fetch(API_URL, {
+      const refreshResponse = await fetch(`${API_URL}?status=notAssigned`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (refreshResponse.ok) {
@@ -104,6 +105,8 @@ export default function DashboardPage() {
           )}
         </section>
       )}
+
+      {user?.role === 'technician' && <TechnicianDashboard />}
     </AppLayout>
   );
 }
