@@ -92,22 +92,22 @@ function ClientDashboard({ user }) {
         <div className="client-section-heading">
           <div>
             <p className="client-eyebrow">OVERVIEW</p>
-            <h2>Your activity</h2>
+            <h2>Your overview</h2>
           </div>
           <span>Updated when you open the dashboard</span>
         </div>
         <div className="client-overview-grid">
-          <article className="client-overview-card"><span>My sites</span><strong>{loading ? '—' : sites.length}</strong><small>Registered locations</small></article>
-          <article className="client-overview-card"><span>Total interventions</span><strong>{loading ? '—' : interventions.length}</strong><small>Requests you have submitted</small></article>
-          <article className="client-overview-card"><span>In progress / waiting</span><strong>{loading ? '—' : activeCount}</strong><small>Requests not completed yet</small></article>
+          <article className="client-overview-card"><span>My locations</span><strong>{loading ? '—' : sites.length}</strong><small>Locations saved</small></article>
+          <article className="client-overview-card"><span>Total reported problems</span><strong>{loading ? '—' : interventions.length}</strong><small>Problems you have reported</small></article>
+          <article className="client-overview-card"><span>Being handled / waiting</span><strong>{loading ? '—' : activeCount}</strong><small>Problems still being handled</small></article>
           <article className="client-overview-card"><span>Completed</span><strong>{loading ? '—' : completedCount}</strong><small>Resolved requests</small></article>
         </div>
       </section>
 
       <section className="client-section">
         <div className="client-section-heading">
-          <div><p className="client-eyebrow">FOLLOW-UP</p><h2>Recent interventions</h2></div>
-          <Link className="client-text-link" to="/intervention">View all interventions</Link>
+          <div><p className="client-eyebrow">FOLLOW-UP</p><h2>Recent reports</h2></div>
+          <Link className="client-text-link" to="/intervention">View all reports</Link>
         </div>
 
         {error && <div className="client-dashboard-error" role="alert">{error}</div>}
@@ -115,9 +115,9 @@ function ClientDashboard({ user }) {
           <div className="client-dashboard-state">Loading your latest activity...</div>
         ) : recentInterventions.length === 0 ? (
           <div className="client-dashboard-state">
-            <strong>No interventions yet</strong>
+            <strong>No reports yet</strong>
             <p>When you report a problem, it will appear here so you can follow its progress.</p>
-            <Link className="client-primary-action" to="/intervention">Create your first request</Link>
+            <Link className="client-primary-action" to="/intervention">Report your first problem</Link>
           </div>
         ) : (
           <div className="client-recent-list">
@@ -137,19 +137,19 @@ function ClientDashboard({ user }) {
 
       <section className="client-section">
         <div className="client-section-heading">
-          <div><p className="client-eyebrow">GET STARTED</p><h2>Your workspace</h2></div>
+          <div><p className="client-eyebrow">GET STARTED</p><h2>Your services</h2></div>
           <span>Everything you need in one place</span>
         </div>
         <div className="client-action-grid">
           <Link className="client-action-card" to="/sites">
             <span className="client-card-number">01</span>
-            <div><h3>Manage your sites</h3><p>Add and organise the locations where your equipment is installed.</p></div>
-            <span className="client-card-link">Open sites <span aria-hidden="true">→</span></span>
+            <div><h3>Manage my locations</h3><p>Add and manage the places where your equipment is located.</p></div>
+            <span className="client-card-link">View locations <span aria-hidden="true">→</span></span>
           </Link>
           <Link className="client-action-card client-action-card-featured" to="/intervention">
             <span className="client-card-number">02</span>
-            <div><h3>Report an intervention</h3><p>Describe an issue, select its site and send a request to the technical team.</p></div>
-            <span className="client-card-link">Create request <span aria-hidden="true">→</span></span>
+            <div><h3>Report a problem</h3><p>Tell us what happened, choose the location and send your report to our team.</p></div>
+            <span className="client-card-link">Send a report <span aria-hidden="true">→</span></span>
           </Link>
         </div>
       </section>
