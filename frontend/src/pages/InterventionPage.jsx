@@ -329,8 +329,8 @@ export default function InterventionPage() {
         <div className="intervention-modal-backdrop" role="presentation">
           <section className="intervention-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-intervention-title">
             <p className="interventions-eyebrow">CONFIRM ACTION</p>
-            <h2 id="delete-intervention-title">Delete this intervention?</h2>
-            <p>This request will be permanently removed. This action cannot be undone.</p>
+            <h2 id="delete-intervention-title">Delete this report?</h2>
+            <p>This report will be permanently deleted. This action cannot be undone.</p>
             <div className="intervention-form-actions">
               <button className="intervention-secondary-button" type="button" onClick={() => setDeleteTargetId(null)}>Keep request</button>
               <button className="intervention-danger-button" type="button" onClick={() => deleteIntervention(deleteTargetId)}>Delete request</button>
