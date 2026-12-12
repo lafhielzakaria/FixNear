@@ -80,11 +80,11 @@ function ClientDashboard({ user }) {
         <div>
           <p className="client-eyebrow">CLIENT SPACE</p>
           <h2>Manage your maintenance, simply.</h2>
-          <p>Keep your sites organised, report a problem and follow every intervention from one place.</p>
+          <p>Keep your sites organised, report a problem and follow every reported problem from one place.</p>
         </div>
         <div className="client-welcome-actions">
           <Link className="client-primary-action" to="/intervention">Report a problem</Link>
-          <Link className="client-secondary-action" to="/sites">View my sites</Link>
+          <Link className="client-secondary-action" to="/sites">View my locations</Link>
         </div>
       </section>
 
@@ -100,7 +100,7 @@ function ClientDashboard({ user }) {
           <article className="client-overview-card"><span>My locations</span><strong>{loading ? '—' : sites.length}</strong><small>Locations saved</small></article>
           <article className="client-overview-card"><span>Total reported problems</span><strong>{loading ? '—' : interventions.length}</strong><small>Problems you have reported</small></article>
           <article className="client-overview-card"><span>Being handled / waiting</span><strong>{loading ? '—' : activeCount}</strong><small>Problems still being handled</small></article>
-          <article className="client-overview-card"><span>Completed</span><strong>{loading ? '—' : completedCount}</strong><small>Resolved requests</small></article>
+          <article className="client-overview-card"><span>Completed</span><strong>{loading ? '—' : completedCount}</strong><small>Problems taken care of</small></article>
         </div>
       </section>
 
@@ -124,7 +124,7 @@ function ClientDashboard({ user }) {
             {recentInterventions.map(intervention => (
               <article className="client-recent-item" key={intervention._id}>
                 <div className="client-recent-main">
-                  <span>{intervention.site?.name || 'Site not available'}</span>
+                  <span>{intervention.site?.name || 'Location not available'}</span>
                   <h3>{intervention.title}</h3>
                   <p>{intervention.createdAt ? new Date(intervention.createdAt).toLocaleDateString() : 'Date unavailable'}</p>
                 </div>
