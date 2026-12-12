@@ -17,7 +17,10 @@ export default function AppLayout({ children }) {
         body: JSON.stringify({})
       });
     } catch {
-      // Local logout should still work when the server is unavailable.
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('auth_user');
+      navigate('/login');
+      return;
     }
 
     localStorage.removeItem('auth_token');
@@ -27,21 +30,24 @@ export default function AppLayout({ children }) {
 
   return (
     <div className="dashboard-layout">
-      <aside>
-        <div className="brand">FixNear</div>
-        <nav><button className="active">My account</button></nav>
-        <button className="logout-button" onClick={logout}>Logout</button>
-      </aside>
-
-      <main>
-        <header>
+      <aside className="sidebar">
+        <a className="brand" href="/dashboard">FixNear</a>
+        <div className="sidebar-section">
+          <p className="sidebar-label">WORKSPACE</p>
+          <a className="sidebar-link active" href="/dashboard">
+            {user?.role === 'technician' ? 'My interventions' : 'Overview'}
+          </a>
+        </div>
+        <div className="sidebar-user">
+          <span className="user-avatar">{user?.name?.slice(0, 1).toUpperCase()}</span>
           <div>
-            <p className="auth-kicker">AUTHENTICATION</p>
-            <h1>Welcome, {user?.name}</h1>
+            <strong>{user?.name}</strong>
+            <span>{user?.role === 'technician' ? 'Technician' : 'Client'}</span>
           </div>
-        </header>
-        {children}
-      </main>
+        </div>
+        <button className="logout-button" onClick={logout}>Sign out</button>
+      </aside>
+      <main className="dashboard-main">{children}</main>
     </div>
   );
 }
