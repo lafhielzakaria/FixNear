@@ -16,12 +16,18 @@ export async function getInterventions(req, res) {
 
   if (req.user.role === 'technician') {
     interventions = await interventionService.findByTechnician(req.user.id);
-  } else if (siteId) {
-    interventions = await interventionService.findBySite(siteId);
-  } else if (status === 'notAssigned') {
-    interventions = await interventionService.findUnassigned();
   } else {
     interventions = await interventionService.findByClient(req.user.id);
+
+    if (siteId) {
+      interventions = interventions.filter(
+        intervention => String(intervention.site?._id || intervention.site) === siteId
+      );
+    }
+  }
+
+  if (status) {
+    interventions = interventions.filter(intervention => intervention.status === status);
   }
 
   res.json({ success: true, interventions });
