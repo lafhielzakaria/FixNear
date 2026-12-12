@@ -7,6 +7,21 @@ const interventionSchema = new mongoose.Schema(
       ref: 'User',
       default: null
     },
+    notes: {
+      type: [
+        new mongoose.Schema(
+          {
+            text: {
+              type: String,
+              required: [true, 'Note text is required'],
+              trim: true
+            }
+          },
+          { timestamps: true }
+        )
+      ],
+      default: []
+    },
     description:{
       type: String,
       required: [true, 'Description is required'],
