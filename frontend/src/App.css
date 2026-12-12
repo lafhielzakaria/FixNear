@@ -544,8 +544,11 @@ textarea::placeholder {
 .records-section { display: grid; gap: 16px; }
 .records-heading { align-items: flex-end; margin-bottom: 2px; }
 .records-heading h2 { margin: 0; color: var(--ink); font-size: 22px; }
-.filter-control { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.records-controls { display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.record-search-control, .filter-control { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.record-search-control input { width: min(290px, 42vw); min-width: 210px; height: 39px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
 .filter-control select { min-width: 155px; height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.record-search-control input:focus, .filter-control select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 91, 234, .09); }
 .intervention-list { display: grid; gap: 14px; }
 .intervention-card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 5px 18px rgba(24,34,48,.035); }
 .intervention-topline { min-height: 46px; padding: 0 20px; border-bottom: 1px solid #edf0f3; }
@@ -579,6 +582,9 @@ textarea::placeholder {
 .state-error { border-color: #f1c3c0; color: #a13c35; }
 @media (max-width: 720px) {
   .dashboard-header, .records-heading { align-items: flex-start; flex-direction: column; }
+  .records-controls { width: 100%; align-items: stretch; flex-direction: column; }
+  .record-search-control input { width: 100%; min-width: 0; }
+  .filter-control select { width: 100%; }
   .summary-grid { gap: 8px; }
   .summary-card { padding: 13px 10px; }
   .summary-card strong { font-size: 24px; }
