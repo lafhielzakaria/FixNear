@@ -1093,3 +1093,339 @@ textarea::placeholder {
   .client-overview-card strong { font-size: 24px; }
   .client-recent-item { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Technician work page refresh */
+.technician-work-page {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  padding: 4px 0 42px;
+}
+.technician-work-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 25px;
+}
+.technician-work-intro { max-width: 700px; }
+.technician-work-eyebrow {
+  margin: 0 0 9px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.5px;
+}
+.technician-work-hero h1 {
+  margin: 0;
+  color: #17243a;
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -1.6px;
+}
+.technician-work-intro > p:last-child {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.technician-refresh-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #dce2ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #344256;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.technician-refresh-button:hover { border-color: #b9c7e9; background: #f8faff; }
+.technician-refresh-button:disabled { opacity: .6; cursor: wait; }
+.technician-work-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px;
+  padding: 12px 15px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.technician-work-alert.success { border-color: #b7e4ca; background: #f0faf4; color: #216b43; }
+.technician-work-alert.error { border-color: #f0c5c1; background: #fff6f5; color: #a1322a; }
+.technician-work-alert button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+  font-weight: 850;
+}
+.technician-work-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.technician-work-stat {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  overflow: hidden;
+  padding: 19px 20px;
+  border: 1px solid #e3e8f0;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(24, 34, 48, .035);
+}
+.technician-work-stat::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: #8da0d8;
+  content: "";
+}
+.technician-work-stat.active::before { background: #e2a44e; }
+.technician-work-stat.completed::before { background: #46a477; }
+.technician-stat-label { color: #758196; font-size: 11px; font-weight: 750; }
+.technician-work-stat strong { color: #202d40; font-size: 30px; line-height: 1.1; letter-spacing: -.8px; }
+.technician-work-stat small { color: #9aa3b1; font-size: 10px; }
+.technician-work-board {
+  padding: 23px;
+  border: 1px solid #e2e7ef;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 10px 32px rgba(24, 34, 48, .045);
+}
+.technician-work-board-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.technician-work-board-heading h2 {
+  margin: 0;
+  color: #202d40;
+  font-size: 21px;
+  letter-spacing: -.6px;
+}
+.technician-work-board-heading > div > p:last-child {
+  margin: 7px 0 0;
+  color: #8993a3;
+  font-size: 11px;
+}
+.technician-work-count {
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: #f1f4fb;
+  color: #52658e;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.technician-work-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 12px;
+  margin-bottom: 17px;
+  padding: 14px;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  background: #fafbfd;
+}
+.technician-work-search, .technician-work-filter {
+  display: grid;
+  gap: 7px;
+  color: #68758a;
+  font-size: 10px;
+  font-weight: 800;
+}
+.technician-work-search input, .technician-work-filter select {
+  width: 100%;
+  min-width: 0;
+  height: 41px;
+  padding: 0 12px;
+  border: 1px solid #e0e5ed;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #253349;
+  font-size: 11px;
+}
+.technician-work-search input:focus, .technician-work-filter select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 91, 234, .09);
+}
+.technician-work-list { display: grid; gap: 13px; }
+.technician-work-card {
+  overflow: hidden;
+  border: 1px solid #e6eaf0;
+  border-radius: 11px;
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.technician-work-card:hover {
+  border-color: #cbd5e8;
+  box-shadow: 0 7px 22px rgba(24, 34, 48, .045);
+}
+.technician-work-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 17px;
+  border-bottom: 1px solid #edf0f4;
+  background: #fcfcfd;
+}
+.technician-work-reference {
+  color: #98a2b3;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+.technician-work-status {
+  padding: 6px 10px;
+  border-radius: 30px;
+  font-size: 9px;
+  font-weight: 850;
+}
+.technician-work-status.assigned { background: #eef2ff; color: #4059a8; }
+.technician-work-status.progress { background: #fff5e8; color: #9a641e; }
+.technician-work-status.done { background: #eaf6ef; color: #287449; }
+.technician-work-card-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 19px;
+}
+.technician-work-card-content { min-width: 0; flex: 1; }
+.technician-work-card-content h3 {
+  margin: 0;
+  color: #1d2939;
+  font-size: 16px;
+  letter-spacing: -.3px;
+}
+.technician-work-card-content > p {
+  margin: 7px 0 0;
+  color: #7b8797;
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.technician-work-location {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.technician-work-location > div { display: grid; gap: 5px; min-width: 0; }
+.technician-work-location span {
+  color: #98a2b3;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+.technician-work-location strong {
+  color: #536176;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.technician-work-card-actions {
+  display: flex;
+  flex: 0 0 132px;
+  flex-direction: column;
+  gap: 8px;
+}
+.technician-work-card-actions button {
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 850;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.technician-work-secondary { border-color: #e0e5ed !important; background: #fff; color: #475467; }
+.technician-work-secondary:hover { background: #f8fafc; }
+.technician-work-start { border-color: var(--primary) !important; background: var(--primary); color: #fff; }
+.technician-work-start:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.technician-work-complete { border-color: #16804a !important; background: #16804a; color: #fff; }
+.technician-work-complete:hover { background: #11683c; transform: translateY(-1px); }
+.technician-work-card-actions button:disabled { opacity: .6; cursor: wait; transform: none; }
+.technician-work-log {
+  padding: 18px 19px 20px;
+  border-top: 1px solid #edf0f4;
+  background: #fafbfd;
+}
+.technician-work-log-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.technician-work-log-heading span {
+  color: #8995a6;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.2px;
+}
+.technician-work-log-heading h4 { margin: 4px 0 0; color: #344054; font-size: 13px; }
+.technician-work-log-heading small { color: #98a2b3; font-size: 10px; text-align: right; }
+.technician-work-log-hint {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed #d9dfe8;
+  border-radius: 8px;
+  background: #fff;
+  color: #8993a1;
+  font-size: 11px;
+}
+.technician-work-empty {
+  padding: 42px 20px;
+  border: 1px dashed #d6dce5;
+  border-radius: 11px;
+  background: #fafbfd;
+  text-align: center;
+}
+.technician-empty-label { color: #98a2b3; font-size: 9px; font-weight: 850; letter-spacing: 1.3px; }
+.technician-work-empty h3 { margin: 9px 0 5px; color: #344054; font-size: 16px; }
+.technician-work-empty p { max-width: 370px; margin: 0 auto; color: #8993a1; font-size: 11px; line-height: 1.6; }
+.technician-work-empty button {
+  min-height: 35px;
+  margin-top: 15px;
+  padding: 0 12px;
+  border: 1px solid #dce2ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #43536b;
+  font-size: 10px;
+  font-weight: 800;
+}
+@media (max-width: 760px) {
+  .technician-work-hero { align-items: flex-start; flex-direction: column; }
+  .technician-work-stats { gap: 8px; }
+  .technician-work-stat { padding: 14px 11px; }
+  .technician-work-stat strong { font-size: 23px; }
+  .technician-work-stat small { font-size: 9px; }
+  .technician-work-board { padding: 15px; }
+  .technician-work-board-heading { align-items: flex-start; flex-direction: column; }
+  .technician-work-toolbar { grid-template-columns: 1fr; }
+  .technician-work-card-body { flex-direction: column; }
+  .technician-work-card-actions { width: 100%; flex: auto; flex-direction: row; }
+  .technician-work-card-actions button { flex: 1; }
+  .technician-work-log-heading { align-items: flex-start; flex-direction: column; }
+  .technician-work-log-heading small { text-align: left; }
+}
+@media (max-width: 480px) {
+  .technician-work-stats { grid-template-columns: 1fr; }
+  .technician-work-location { grid-template-columns: 1fr; }
+  .technician-work-card-actions { flex-direction: column; }
+  .technician-work-alert { align-items: flex-start; }
+}
