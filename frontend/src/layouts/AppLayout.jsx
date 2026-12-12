@@ -1,8 +1,18 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 
 export default function AppLayout({ children }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const user = JSON.parse(localStorage.getItem('auth_user') || 'null');
+  const role = user?.role;
+
+  useEffect(() => {
+    const token = localStorage.getItem('auth_token');
+    if (!token) {
+      navigate('/login', { replace: true });
+    }
+  }, [navigate]);
 
   async function logout() {
     const token = localStorage.getItem('auth_token');
@@ -17,10 +27,7 @@ export default function AppLayout({ children }) {
         body: JSON.stringify({})
       });
     } catch {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_user');
-      navigate('/login');
-      return;
+
     }
 
     localStorage.removeItem('auth_token');
@@ -30,24 +37,34 @@ export default function AppLayout({ children }) {
 
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
-        <a className="brand" href="/dashboard">FixNear</a>
-        <div className="sidebar-section">
-          <p className="sidebar-label">WORKSPACE</p>
-          <a className="sidebar-link active" href="/dashboard">
-            {user?.role === 'technician' ? 'My interventions' : 'Overview'}
-          </a>
-        </div>
-        <div className="sidebar-user">
-          <span className="user-avatar">{user?.name?.slice(0, 1).toUpperCase()}</span>
-          <div>
-            <strong>{user?.name}</strong>
-            <span>{user?.role === 'technician' ? 'Technician' : 'Client'}</span>
-          </div>
-        </div>
-        <button className="logout-button" onClick={logout}>Sign out</button>
+      <aside>
+        <div className="brand">FixNear</div>
+        <nav>
+          <Link className={location.pathname === '/dashboard' ? 'active' : ''} to="/dashboard">Dashboard</Link>
+          {role === 'client' && (
+            <Link className={location.pathname === '/sites' ? 'active' : ''} to="/sites">Sites</Link>
+          )}
+          {role === 'client' && (
+            <Link className={location.pathname === '/intervention' ? 'active' : ''} to="/intervention">Intervention</Link>
+          )}
+          {role === 'technician' && (
+            <Link className={location.pathname === '/work' ? 'active' : ''} to="/work">Work</Link>
+          )}
+        </nav>
+        <button className="logout-button" onClick={logout}>Logout</button>
       </aside>
-      <main className="dashboard-main">{children}</main>
+
+      <main>
+        <header>
+          <div>
+            <h1>Welcome, {user?.name}</h1>
+            <p style={{ color: 'var(--muted)', fontSize: '13px', margin: '4px 0 0' }}>
+              {role === 'admin' ? 'Administrator' : role === 'technician' ? 'Technician' : 'Client'}
+            </p>
+          </div>
+        </header>
+        {children}
+      </main>
     </div>
   );
 }
