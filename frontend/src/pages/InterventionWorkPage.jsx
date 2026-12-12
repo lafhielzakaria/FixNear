@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import AppLayout from '../layouts/AppLayout';
 import NoteForm from '../components/NoteForm';
 import NoteList from '../components/NoteList';
@@ -14,8 +14,6 @@ function getStatusLabel(status) {
 export default function InterventionWorkPage({ interventions, setInterventions }) {
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('success');
-  const [filter, setFilter] = useState('active');
-  const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
@@ -87,26 +85,7 @@ export default function InterventionWorkPage({ interventions, setInterventions }
     completed: interventions.filter(item => item.status === 'done').length
   };
 
-  const visibleInterventions = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-
-    return interventions.filter(item => {
-      const matchesStatus = filter === 'active'
-        ? item.status !== 'done'
-        : filter === 'all'
-          ? true
-          : item.status === filter;
-
-      const searchableText = [
-        item.title,
-        item.description,
-        item.site?.name,
-        item.site?.address
-      ].filter(Boolean).join(' ').toLowerCase();
-
-      return matchesStatus && (!normalizedSearch || searchableText.includes(normalizedSearch));
-    });
-  }, [interventions, filter, search]);
+  const visibleInterventions = interventions;
 
   function toggleDetails(id) {
     setExpandedId(current => current === id ? null : id);
@@ -156,45 +135,16 @@ export default function InterventionWorkPage({ interventions, setInterventions }
             <div>
               <p className="technician-work-eyebrow">YOUR ASSIGNMENTS</p>
               <h2>Work list</h2>
-              <p>Find a job, review its details, and update its progress.</p>
+              <p>Review your assigned interventions and keep their progress up to date.</p>
             </div>
             <span className="technician-work-count">{visibleInterventions.length} {visibleInterventions.length === 1 ? 'job' : 'jobs'}</span>
-          </div>
-
-          <div className="technician-work-toolbar">
-            <label className="technician-work-search">
-              <span>Search jobs</span>
-              <input
-                type="search"
-                value={search}
-                onChange={event => setSearch(event.target.value)}
-                placeholder="Search by title, site, or address"
-              />
-            </label>
-            <label className="technician-work-filter">
-              <span>Filter by status</span>
-              <select value={filter} onChange={event => setFilter(event.target.value)}>
-                <option value="active">All active jobs</option>
-                <option value="assigned">Assigned</option>
-                <option value="in_progresse">In progress</option>
-                <option value="done">Completed</option>
-                <option value="all">All jobs</option>
-              </select>
-            </label>
           </div>
 
           {visibleInterventions.length === 0 ? (
             <div className="technician-work-empty">
               <span className="technician-empty-label">NO MATCHING JOBS</span>
-              <h3>{search || filter !== 'active' ? 'No jobs found' : 'You are all caught up'}</h3>
-              <p>{search || filter !== 'active'
-                ? 'Try another search term or choose a different status filter.'
-                : 'New jobs assigned to you will appear here.'}</p>
-              {(search || filter !== 'active') && (
-                <button type="button" onClick={() => { setSearch(''); setFilter('active'); }}>
-                  Clear filters
-                </button>
-              )}
+              <h3>You are all caught up</h3>
+              <p>New jobs assigned to you will appear here.</p>
             </div>
           ) : (
             <div className="technician-work-list">
