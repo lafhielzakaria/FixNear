@@ -168,16 +168,29 @@ textarea::placeholder {
 .dashboard-layout {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 230px minmax(0, 1fr);
   background: var(--canvas);
 }
 
 .dashboard-layout aside {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+  width: 230px;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   padding: 26px 18px;
   background: #192333;
   color: white;
+}
+
+.dashboard-layout main {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .dashboard-layout .brand {
@@ -478,8 +491,8 @@ textarea::placeholder {
   .auth-panel { width: 100%; padding: 28px 22px; }
   .auth-form-wrap h1 { font-size: 32px; }
 
-  .dashboard-layout { grid-template-columns: 82px 1fr; }
-  .dashboard-layout aside { padding: 20px 10px; }
+  .dashboard-layout { grid-template-columns: 82px minmax(0, 1fr); }
+  .dashboard-layout aside { width: 82px; padding: 20px 10px; }
   .dashboard-layout .brand { font-size: 0; justify-content: center; }
   .dashboard-layout .brand::before { content: "F"; font-size: 18px; }
   .dashboard-layout aside nav button { font-size: 0; height: 42px; }
