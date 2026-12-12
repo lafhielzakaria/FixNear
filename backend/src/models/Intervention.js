@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+
 const interventionSchema = new mongoose.Schema(
   {
     technicianId: {
@@ -25,16 +26,13 @@ const interventionSchema = new mongoose.Schema(
       minlength: [2, 'Title must contain at least 2 characters'],
       maxlength: [150, 'Title cannot exceed 150 characters']
     },
-    notes: {
-      type: [
-        {
-          text: { type: String, required: true },
-          createdAt: { type: Date, default: Date.now }
-        }
-      ],
-      default: []
-    },
+    status: {
+      type: String,
+      enum: ['notAssigned', 'assigned', 'in_progresse', 'done'],
+      default: 'notAssigned'
+    }
   },
   { timestamps: true }
 );
+
 export default mongoose.model('Intervention', interventionSchema);

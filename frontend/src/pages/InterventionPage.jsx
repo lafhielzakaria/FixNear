@@ -213,10 +213,12 @@ export default function InterventionPage() {
                   <span>Status</span>
                   <strong>{intervention.status}</strong>
                 </div>
-                <div className="site-actions">
-                  <button type="button" onClick={() => startEditing(intervention)}>Edit</button>
-                  <button type="button" className="delete-button" onClick={() => setDeleteTargetId(intervention._id)}>Delete</button>
-                </div>
+                {intervention.status !== 'done' && (
+                  <div className="site-actions">
+                    <button type="button" onClick={() => startEditing(intervention)}>Edit</button>
+                    <button type="button" className="delete-button" onClick={() => setDeleteTargetId(intervention._id)}>Delete</button>
+                  </div>
+                )}
               </article>
             ))
           )}

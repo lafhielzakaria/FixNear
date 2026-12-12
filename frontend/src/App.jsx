@@ -24,12 +24,16 @@ export default function App() {
     const token = localStorage.getItem('auth_token');
     if (!token) return;
 
-    fetch('http://localhost:3000/api/interventions', {
+    fetch(`http://localhost:3000/api/interventions?technicianId=${user.id}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => res.json())
       .then(data => {
-        setInterventions((data.interventions || []).map(i => ({ ...i, _id: String(i._id), notes: (i.notes || []).map(n => typeof n === 'object' ? { ...n, _id: String(n._id) } : n) })));
+        setInterventions((data.interventions || []).map(i => ({
+          ...i,
+          _id: String(i._id),
+          notes: (i.notes || []).map(n => typeof n === 'object' && n !== null ? { ...n, _id: String(n._id) } : n)
+        })));
       })
       .catch(() => {});
   }, []);

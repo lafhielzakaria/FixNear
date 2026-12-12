@@ -9,6 +9,7 @@ export const interventionService = {
       { $match: { 'site.client': new mongoose.Types.ObjectId(clientId) } },
       { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
       { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $addFields: { notes: { $ifNull: ['$notes', []] } } },
       { $sort: { createdAt: -1 } }
     ]);
   },
@@ -19,6 +20,7 @@ export const interventionService = {
       { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
       { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
       { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $addFields: { notes: { $ifNull: ['$notes', []] } } },
       { $sort: { createdAt: -1 } }
     ]);
   },
@@ -48,6 +50,7 @@ export const interventionService = {
       { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
       { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
       { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $addFields: { notes: { $ifNull: ['$notes', []] } } },
       { $sort: { createdAt: -1 } }
     ]);
   },
