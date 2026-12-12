@@ -4,6 +4,7 @@ import { asyncHandler } from '../middleware/router/asyncHandler.js';
 import {
   getInterventions,
   getIntervention,
+  getInterventionHistory,
   createIntervention,
   updateIntervention,
   assignTechnician,
@@ -14,6 +15,7 @@ import {
 const router = Router();
 
 router.get('/', auth(['client', 'technician']), asyncHandler(getInterventions));
+router.get('/:id/history', auth(['client', 'technician']), asyncHandler(getInterventionHistory));
 router.get('/:id', auth(['client', 'technician']), asyncHandler(getIntervention));
 router.post('/', auth(['client']), asyncHandler(createIntervention));
 router.patch('/:id', auth(['client']), asyncHandler(updateIntervention));
