@@ -17,6 +17,7 @@ function getStatusLabel(status) {
 export default function TechnicianDashboard() {
   const [interventions, setInterventions] = useState([]);
   const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -47,9 +48,21 @@ export default function TechnicianDashboard() {
   }, []);
 
   const filteredInterventions = useMemo(() => {
-    if (filter === 'all') return interventions;
-    return interventions.filter(item => item.status === filter);
-  }, [interventions, filter]);
+    const normalizedSearch = search.trim().toLowerCase();
+
+    return interventions.filter(item => {
+      const matchesStatus = filter === 'all' || item.status === filter;
+      const searchableText = [
+        item.title,
+        item.description,
+        item.site?.name,
+        item.site?.address,
+        item._id
+      ].filter(Boolean).join(' ').toLowerCase();
+
+      return matchesStatus && (!normalizedSearch || searchableText.includes(normalizedSearch));
+    });
+  }, [interventions, filter, search]);
 
   const counts = useMemo(() => ({
     total: interventions.length,
@@ -65,9 +78,6 @@ export default function TechnicianDashboard() {
           <h1>My interventions</h1>
           <p className="page-description">Track your assignments and review every step of your work.</p>
         </div>
-        <button className="refresh-button" onClick={loadInterventions} disabled={loading}>
-          Refresh records
-        </button>
       </header>
 
       <section className="summary-grid">
@@ -95,23 +105,36 @@ export default function TechnicianDashboard() {
             <h2>Intervention history</h2>
             <p className="page-description">A chronological record of each intervention and its status changes.</p>
           </div>
-          <label className="filter-control">
-            <span>Filter records</span>
-            <select value={filter} onChange={event => setFilter(event.target.value)}>
-              <option value="all">All records</option>
-              <option value="assigned">Assigned</option>
-              <option value="in_progresse">In progress</option>
-              <option value="done">Completed</option>
-            </select>
-          </label>
+          <div className="records-controls">
+            <label className="record-search-control">
+              <span>Search interventions</span>
+              <input
+                type="search"
+                value={search}
+                onChange={event => setSearch(event.target.value)}
+                placeholder="Search by title, site, or address"
+              />
+            </label>
+            <label className="filter-control">
+              <span>Filter records</span>
+              <select value={filter} onChange={event => setFilter(event.target.value)}>
+                <option value="all">All records</option>
+                <option value="assigned">Assigned</option>
+                <option value="in_progresse">In progress</option>
+                <option value="done">Completed</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         {loading && <div className="state-panel">Loading your intervention records...</div>}
         {!loading && error && <div className="state-panel state-error">{error}</div>}
         {!loading && !error && filteredInterventions.length === 0 && (
           <div className="state-panel">
-            <h3>No intervention records yet</h3>
-            <p>When an intervention is assigned to you, its complete activity history will appear here.</p>
+            <h3>{search || filter !== 'all' ? 'No matching interventions' : 'No intervention records yet'}</h3>
+            <p>{search || filter !== 'all'
+              ? 'Try another search term or select a different status.'
+              : 'When an intervention is assigned to you, its complete activity history will appear here.'}</p>
           </div>
         )}
         {!loading && !error && filteredInterventions.length > 0 && (
