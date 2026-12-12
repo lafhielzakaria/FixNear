@@ -10,6 +10,13 @@ export const interventionService = {
       .sort({ createdAt: -1 })
   ),
 
+  findByClient: clientId => populateHistory(
+    Intervention.find()
+      .populate({ path: 'site', match: { client: clientId } })
+      .populate('technicianId', 'name email')
+      .sort({ createdAt: -1 })
+  ).then(records => records.filter(record => record.site)),
+
   findById: id => populateHistory(
     Intervention.findById(id)
       .populate({ path: 'site', populate: { path: 'client', select: 'name email' } })
