@@ -6,10 +6,10 @@ const SITES_URL = 'http://localhost:3000/api/sites';
 
 function getStatusLabel(status) {
   const labels = {
-    notAssigned: 'Waiting for technician',
-    assigned: 'Assigned',
-    in_progresse: 'In progress',
-    done: 'Completed'
+    notAssigned: 'Waiting for our team',
+    assigned: 'Team member assigned',
+    in_progresse: 'Being handled',
+    done: 'Resolved'
   };
   return labels[status] || status || 'Unknown';
 }
@@ -100,9 +100,9 @@ export default function InterventionPage() {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Unable to save intervention');
+      if (!response.ok) throw new Error(data.message || 'We could not save your report. Please try again.');
 
-      setMessage(isEditing ? 'Intervention updated successfully.' : 'Intervention created successfully.');
+      setMessage(isEditing ? 'Your report has been updated.' : 'Your report has been sent.');
       setMessageType('success');
       resetForm();
       await fetchInterventions();
@@ -119,7 +119,7 @@ export default function InterventionPage() {
       description: intervention.description || '',
       site: intervention.site?._id || intervention.site || ''
     });
-    setMessage('You are editing this intervention.');
+    setMessage('You are updating this report.');
     setMessageType('success');
   }
 
@@ -130,9 +130,9 @@ export default function InterventionPage() {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Unable to delete intervention');
+      if (!response.ok) throw new Error(data.message || 'We could not delete your report. Please try again.');
 
-      setMessage('Intervention deleted successfully.');
+      setMessage('Your report has been deleted.');
       setMessageType('success');
       if (editingId === id) resetForm();
       setDeleteTargetId(null);
@@ -161,31 +161,31 @@ export default function InterventionPage() {
         <section className="interventions-hero">
           <div>
             <p className="interventions-eyebrow">CLIENT WORKSPACE</p>
-            <h1>Interventions</h1>
-            <p className="interventions-intro">Report a technical issue, follow its progress, and keep your sites running smoothly.</p>
+            <h1>My reports</h1>
+            <p className="interventions-intro">Tell us about a problem, follow updates, and keep your locations running smoothly.</p>
           </div>
           <div className="interventions-hero-note">
-            <span>YOUR REQUESTS</span>
+            <span>YOUR REPORTS</span>
             <strong>{interventions.length}</strong>
-            <small>Interventions recorded</small>
+            <small>Problems reported</small>
           </div>
         </section>
 
         <section className="intervention-stats">
           <article className="intervention-stat">
-            <span>Total requests</span>
+            <span>Total reports</span>
             <strong>{interventions.length}</strong>
-            <small>All your reported issues</small>
+            <small>All the problems you reported</small>
           </article>
           <article className="intervention-stat">
-            <span>Active requests</span>
+            <span>Being handled</span>
             <strong>{activeCount}</strong>
-            <small>Waiting or being handled</small>
+            <small>Waiting or being taken care of</small>
           </article>
           <article className="intervention-stat">
             <span>Completed</span>
             <strong>{completedCount}</strong>
-            <small>Successfully resolved</small>
+            <small>Problems taken care of</small>
           </article>
         </section>
 
@@ -193,8 +193,8 @@ export default function InterventionPage() {
           <section className="intervention-form-panel">
             <div className="intervention-panel-heading">
               <div>
-                <p className="interventions-eyebrow">{editingId ? 'EDIT REQUEST' : 'NEW REQUEST'}</p>
-                <h2>{editingId ? 'Update intervention' : 'Report a problem'}</h2>
+                <p className="interventions-eyebrow">{editingId ? 'EDIT REPORT' : 'NEW REPORT'}</p>
+                <h2>{editingId ? 'Update your report' : 'Report a problem'}</h2>
               </div>
               <span className="intervention-step">{editingId ? 'EDIT' : '01'}</span>
             </div>
@@ -207,7 +207,7 @@ export default function InterventionPage() {
 
             <form onSubmit={handleSubmit} className="intervention-form">
               <label>
-                Intervention title
+                Problem title
                 <input
                   type="text"
                   value={form.title}
@@ -220,14 +220,14 @@ export default function InterventionPage() {
               </label>
 
               <label>
-                Concerned site
+                Location
                 <select
                   value={form.site}
                   onChange={event => handleChange('site', event.target.value)}
                   required
                   disabled={Boolean(editingId)}
                 >
-                  <option value="">Choose a site</option>
+                  <option value="">Choose a location</option>
                   {sites.map(site => (
                     <option key={site._id} value={site._id}>
                       {site.name} — {site.address}
@@ -235,8 +235,8 @@ export default function InterventionPage() {
                   ))}
                 </select>
                 {editingId
-                  ? <small className="intervention-field-hint">The site cannot be changed after the request is created.</small>
-                  : sites.length === 0 && <small className="intervention-field-hint">Create a site before reporting an intervention.</small>}
+                  ? <small className="intervention-field-hint">The location cannot be changed after sending your report.</small>
+                  : sites.length === 0 && <small className="intervention-field-hint">Add a location before reporting a problem.</small>}
               </label>
 
               <label>
@@ -260,7 +260,7 @@ export default function InterventionPage() {
                   </button>
                 )}
                 <button className="intervention-primary-button" type="submit" disabled={!sites.length}>
-                  {editingId ? 'Save changes' : 'Submit intervention'}
+                  {editingId ? 'Save changes' : 'Send report'}
                 </button>
               </div>
             </form>
@@ -270,8 +270,8 @@ export default function InterventionPage() {
             <div className="intervention-list-heading">
               <div>
                 <p className="interventions-eyebrow">FOLLOW-UP</p>
-                <h2>My interventions</h2>
-                <p>Track the status of every request you have submitted.</p>
+                <h2>My reports</h2>
+                <p>See the latest update on every problem you have reported.</p>
               </div>
               <span className="intervention-count">{filteredInterventions.length} shown</span>
             </div>
@@ -281,22 +281,22 @@ export default function InterventionPage() {
                 type="search"
                 value={search}
                 onChange={event => setSearch(event.target.value)}
-                placeholder="Search by title or site..."
-                aria-label="Search interventions"
+                placeholder="Search by problem or location..."
+                aria-label="Search reports"
               />
-              <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter by status">
-                <option value="all">All statuses</option>
-                <option value="notAssigned">Waiting for technician</option>
-                <option value="assigned">Assigned</option>
-                <option value="in_progresse">In progress</option>
-                <option value="done">Completed</option>
+              <select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filter by update">
+                <option value="all">All updates</option>
+                <option value="notAssigned">Waiting for our team</option>
+                <option value="assigned">Team member assigned</option>
+                <option value="in_progresse">Being handled</option>
+                <option value="done">Resolved</option>
               </select>
             </div>
 
             {filteredInterventions.length === 0 ? (
               <div className="intervention-empty-state">
-                <strong>{interventions.length ? 'No matching interventions' : 'No interventions yet'}</strong>
-                <p>{interventions.length ? 'Try another search or status filter.' : 'Your submitted requests will appear here. Start by reporting your first problem.'}</p>
+                <strong>{interventions.length ? 'No reports found' : 'No reports yet'}</strong>
+                <p>{interventions.length ? 'Try another search or status filter.' : 'Your reports will appear here. Start by telling us about a problem.'}</p>
               </div>
             ) : (
               <div className="client-intervention-list">
@@ -329,8 +329,8 @@ export default function InterventionPage() {
         <div className="intervention-modal-backdrop" role="presentation">
           <section className="intervention-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-intervention-title">
             <p className="interventions-eyebrow">CONFIRM ACTION</p>
-            <h2 id="delete-intervention-title">Delete this intervention?</h2>
-            <p>This request will be permanently removed. This action cannot be undone.</p>
+            <h2 id="delete-intervention-title">Delete this report?</h2>
+            <p>This report will be permanently deleted. This action cannot be undone.</p>
             <div className="intervention-form-actions">
               <button className="intervention-secondary-button" type="button" onClick={() => setDeleteTargetId(null)}>Keep request</button>
               <button className="intervention-danger-button" type="button" onClick={() => deleteIntervention(deleteTargetId)}>Delete request</button>
