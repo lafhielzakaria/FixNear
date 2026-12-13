@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const interventionSchema = new mongoose.Schema(
@@ -7,6 +8,7 @@ const interventionSchema = new mongoose.Schema(
       ref: 'User',
       default: null
     },
+
     notes: {
       type: [
         new mongoose.Schema(
@@ -22,6 +24,7 @@ const interventionSchema = new mongoose.Schema(
       ],
       default: []
     },
+
     history: {
       type: [
         new mongoose.Schema(
@@ -47,18 +50,33 @@ const interventionSchema = new mongoose.Schema(
       ],
       default: []
     },
-    description:{
+
+    description: {
       type: String,
       required: [true, 'Description is required'],
       trim: true,
       minlength: [10, 'Description must contain at least 10 characters'],
       maxlength: [500, 'Description cannot exceed 500 characters']
-    },                              
+    },
+
     site: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Site',
       required: [true, 'Site is required']
     },
+
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        required: true
+      },
+      coordinates: {
+        type: [Number],
+        required: true
+      }
+    },
+
     title: {
       type: String,
       required: [true, 'Title is required'],
@@ -66,6 +84,7 @@ const interventionSchema = new mongoose.Schema(
       minlength: [2, 'Title must contain at least 2 characters'],
       maxlength: [150, 'Title cannot exceed 150 characters']
     },
+
     status: {
       type: String,
       enum: ['notAssigned', 'assigned', 'in_progresse', 'done'],
@@ -75,4 +94,5 @@ const interventionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+interventionSchema.index({ location: '2dsphere' });
 export default mongoose.model('Intervention', interventionSchema);

@@ -181,7 +181,7 @@ export default function InterventionWorkPage({ interventions, setInterventions }
 
                       <div className="technician-work-card-actions">
                         <button className="technician-work-secondary" type="button" onClick={() => toggleDetails(intervention._id)}>
-                          {isExpanded ? 'Hide details' : 'View details'}
+                          {isExpanded ? 'Hide Notes' : 'View Notes'}
                         </button>
                         {!isCompleted && (
                           <button

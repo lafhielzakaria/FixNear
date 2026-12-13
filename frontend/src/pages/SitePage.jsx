@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import AppLayout from '../layouts/AppLayout';
 import Map from '../components/Map';
 import { getAddress } from '../services/locationService';
-
+const  baseUrl = "http://localhost:3000/api";
 export default function SitePage() {
   const [form, setForm] = useState({ name: '', address: '' });
   const [selectedSector, setSelectedSector] = useState(null);
@@ -15,16 +15,14 @@ export default function SitePage() {
 
   async function loadSites() {
     const token = localStorage.getItem('auth_token');
-    const response = await fetch('http://localhost:3000/api/sites', {
+    const response = await fetch(`${baseUrl}/sites`, {
       headers: { Authorization: `Bearer ${token}` }
     });
-
     if (response.ok) {
       const data = await response.json();
       setSites(data.sites || []);
     }
   }
-
   useEffect(() => { loadSites(); }, []);
 
   async function handleSectorSelection(sector, location) {
