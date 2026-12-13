@@ -1,23 +1,28 @@
 import dotenv from 'dotenv';
-import { fileURLToPath } from 'url';
-import { dirname, resolve } from 'path';
 import express from 'express';
+import mongoose from 'mongoose';
 import swaggerUi from 'swagger-ui-express';
 import openApiDocument from './docs/openapi.json' with { type: 'json' };
-import mongoose from 'mongoose';
+
 import authRoutes from './src/routes/auth.js';
 import sectorRoutes from './src/routes/sector.js';
 import siteRoutes from './src/routes/site.js';
 import interventionRoutes from './src/routes/intervention.js';
+
 import { corsMiddleware } from './src/middleware/global/cors.js';
 import { jsonMiddleware } from './src/middleware/global/json.js';
 import { loggerMiddleware } from './src/middleware/global/logger.js';
-import { errorHandler, notFoundHandler } from './src/middleware/errors/errorHandler.js';
+import {
+  errorHandler,
+  notFoundHandler
+} from './src/middleware/errors/errorHandler.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: resolve(__dirname, '../.env') });
+dotenv.config({ path: '../.env' });
 
 const app = express();
+
+const PORT = process.env.PORT || 3000;
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/fixnear';
 
 app.use(corsMiddleware);
 app.use(jsonMiddleware);
@@ -37,23 +42,17 @@ app.use('/api/interventions', interventionRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-export async function startServer() {
-  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is required');
+mongoose.connect(MONGO_URI)
+  .then(() => {
+    console.log('MongoDB connected');
 
-  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/fixnear';
-  await mongoose.connect(mongoUri);
-
-  const port = process.env.PORT || 3000;
-  return app.listen(port, () => {
-    console.log(`FixNear API listening on ${port}`);
-  });
-}
-
-if (process.argv[1]?.endsWith('server.js')) {
-  startServer().catch(error => {
-    console.error('Failed to start server:', error.message);
+    app.listen(PORT, () => {
+      console.log(`FixNear API running on port ${PORT}`);
+    });
+  })
+  .catch(error => {
+    console.error('MongoDB connection error:', error.message);
     process.exit(1);
   });
-}
 
 export default app;
