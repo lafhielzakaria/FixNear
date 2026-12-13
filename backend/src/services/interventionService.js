@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import Intervention from '../models/Intervention.js';
+import Site from '../models/Site.js';
+import { notFound } from '../middleware/errors/httpErrors.js';
 
 export const interventionService = {
   findByClient: async clientId => {
@@ -81,7 +83,15 @@ export const interventionService = {
     ]);
   },
 
-  create: data => Intervention.create(data),
+  create: async ({ clientId, ...data }) => {
+    const site = await Site.findOne({ _id: data.site, client: clientId }).select('location');
+    if (!site) throw notFound('Site not found');
+
+    return Intervention.create({
+      ...data,
+      location: site.location
+    });
+  },
 
   update: async (id, updates) => {
     const result = await Intervention.findByIdAndUpdate(id, updates, { new: true, runValidators: true });

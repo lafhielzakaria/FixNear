@@ -73,7 +73,14 @@ const interventionSchema = new mongoose.Schema(
       },
       coordinates: {
         type: [Number],
-        required: true
+        required: true,
+        validate: {
+          validator: coordinates =>
+            Array.isArray(coordinates) &&
+            coordinates.length === 2 &&
+            coordinates.every(Number.isFinite),
+          message: 'Coordinates must contain longitude and latitude'
+        }
       }
     },
 
@@ -95,4 +102,5 @@ const interventionSchema = new mongoose.Schema(
 );
 
 interventionSchema.index({ location: '2dsphere' });
+
 export default mongoose.model('Intervention', interventionSchema);
