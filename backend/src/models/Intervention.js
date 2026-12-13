@@ -59,6 +59,24 @@ const interventionSchema = new mongoose.Schema(
       ref: 'Site',
       required: [true, 'Site is required']
     },
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        required: true
+      },
+      coordinates: {
+        type: [Number],
+        required: true,
+        validate: {
+          validator: coordinates =>
+            Array.isArray(coordinates) &&
+            coordinates.length === 2 &&
+            coordinates.every(Number.isFinite),
+          message: 'Coordinates must contain longitude and latitude'
+        }
+      }
+    },
     title: {
       type: String,
       required: [true, 'Title is required'],
@@ -74,5 +92,7 @@ const interventionSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+interventionSchema.index({ location: '2dsphere' });
 
 export default mongoose.model('Intervention', interventionSchema);
