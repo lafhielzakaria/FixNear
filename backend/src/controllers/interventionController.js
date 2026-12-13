@@ -58,6 +58,7 @@ export async function createIntervention(req, res) {
     title: String(title).trim(),
     description: String(description).trim(),
     site,
+    clientId: req.user.id,
     status: 'notAssigned',
     history: [{
       action: 'created',
