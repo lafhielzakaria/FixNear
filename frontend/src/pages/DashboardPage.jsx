@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../layouts/AppLayout';
 import TechnicianDashboard from './TechnicianDashboard';
+import { updateTechnicianLocation } from '../services/locationService';
 
 const API_URL = 'http://localhost:3000/api/interventions';
 const SITES_URL = 'http://localhost:3000/api/sites';
@@ -106,7 +107,10 @@ function ClientDashboard({ user }) {
 
       <section className="client-section">
         <div className="client-section-heading">
-          <div><p className="client-eyebrow">FOLLOW-UP</p><h2>Recent reports</h2></div>
+          <div>
+            <p className="client-eyebrow">FOLLOW-UP</p>
+            <h2>Recent reports</h2>
+          </div>
           <Link className="client-text-link" to="/intervention">View all reports</Link>
         </div>
 
@@ -170,27 +174,38 @@ export default function DashboardPage() {
   const user = JSON.parse(localStorage.getItem('auth_user') || 'null');
   const [interventions, setInterventions] = useState([]);
   const [message, setMessage] = useState('');
+  const [loadingNearby, setLoadingNearby] = useState(true);
 
-  useEffect(() => {
-    if (user?.role !== 'technician') return;
+  async function loadNearbyInterventions() {
+    const token = localStorage.getItem('auth_token');
 
-    async function fetchInterventions() {
-      const token = localStorage.getItem('auth_token');
+    try {
+      setLoadingNearby(true);
+      setMessage('');
+
+      await updateTechnicianLocation();
+
       const response = await fetch(`${API_URL}?status=notAssigned`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (response.status === 401) {
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
-        window.location.href = '/login';
-        return;
-      }
-      if (response.ok) {
-        const data = await response.json();
-        setInterventions((data.interventions || []).map(i => ({ ...i, _id: String(i._id) })));
-      }
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.message || 'Unable to load nearby interventions');
+
+      setInterventions((data.interventions || []).map(item => ({
+        ...item,
+        _id: String(item._id)
+      })));
+    } catch (error) {
+      setMessage(error.message || 'Unable to update your location.');
+      setInterventions([]);
+    } finally {
+      setLoadingNearby(false);
     }
-    fetchInterventions();
+  }
+
+  useEffect(() => {
+    if (user?.role === 'technician') loadNearbyInterventions();
   }, []);
 
   async function takeIntervention(id) {
@@ -209,17 +224,9 @@ export default function DashboardPage() {
       }
       if (!response.ok) throw new Error(data.message || 'Unable to take intervention');
       setMessage('Intervention taken successfully');
-      setTimeout(() => setMessage(''), 6000);
-      const refreshResponse = await fetch(`${API_URL}?status=notAssigned`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (refreshResponse.ok) {
-        const refreshData = await refreshResponse.json();
-        setInterventions((refreshData.interventions || []).map(i => ({ ...i, _id: String(i._id) })));
-      }
+      await loadNearbyInterventions();
     } catch (err) {
       setMessage(err.message);
-      setTimeout(() => setMessage(''), 6000);
     }
   }
 
@@ -234,14 +241,25 @@ export default function DashboardPage() {
           </section>
           {user?.role === 'technician' && (
             <section className="site-list-card" style={{ marginTop: '20px' }}>
-              <h2>Available interventions</h2>
-              {message && <div className={message.includes('success') ? 'success-message' : 'auth-error'}>{message}</div>}
-              {interventions.length === 0 ? <p className="site-empty">No interventions available.</p> : interventions.map(intervention => (
+              <div className="site-list-header">
+                <h2>Nearby interventions</h2>
+                <button type="button" onClick={loadNearbyInterventions} disabled={loadingNearby}>
+                  {loadingNearby ? 'Updating location...' : 'Refresh nearby jobs'}
+                </button>
+              </div>
+              <p>Showing up to five open interventions within 50 km of your current location.</p>
+              {message && <div className={message.includes('success') ? 'success-message' : 'auth-error'} role="status">{message}</div>}
+              {loadingNearby ? (
+                <p className="site-empty">Getting your location and finding nearby interventions...</p>
+              ) : interventions.length === 0 ? (
+                <p className="site-empty">No open interventions found near your current location.</p>
+              ) : interventions.map(intervention => (
                 <article key={intervention._id}>
                   <div className="site-field"><span>Title</span><strong>{intervention.title}</strong></div>
                   <div className="site-field"><span>Site</span><strong>{intervention.site?.name || 'Unknown site'}</strong></div>
                   <div className="site-field"><span>Address</span><strong>{intervention.site?.address || 'Unknown address'}</strong></div>
                   <div className="site-field"><span>Description</span><strong>{intervention.description}</strong></div>
+                  <div className="site-field"><span>Distance</span><strong>{Number(intervention.distanceKm || 0).toFixed(1)} km away</strong></div>
                   <div className="site-actions"><button type="button" onClick={() => takeIntervention(intervention._id)}>Take it</button></div>
                 </article>
               ))}
