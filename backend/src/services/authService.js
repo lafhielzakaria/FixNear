@@ -7,7 +7,8 @@ function publicUser(user) {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
-    role: user.role
+    role: user.role,
+    location: user.location || null
   };
 }
 
@@ -47,4 +48,11 @@ export async function register({ name, email, password, role }) {
   });
 
   return { token: createToken(user), user: publicUser(user) };
+}
+
+export async function updateTechnicianLocation(userId, location) {
+  const user = await authRepository.update(userId, { location });
+  if (!user) return null;
+
+  return publicUser(user);
 }
