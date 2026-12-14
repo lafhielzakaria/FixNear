@@ -6,9 +6,15 @@ export async function getInterventions(req, res) {
   let interventions;
 
   if (req.user.role === 'technician') {
-    interventions = status === 'notAssigned'
-      ? await interventionService.findUnassigned()
-      : await interventionService.findByTechnician(req.user.id);
+    if (status === 'notAssigned') {
+      const radiusKm = Number(req.query.radiusKm ?? 50);
+      if (!Number.isFinite(radiusKm) || radiusKm < 0.1 || radiusKm > 50) {
+        throw badRequest('Radius must be between 0.1 and 50 kilometers');
+      }
+      interventions = await interventionService.findNearbyUnassigned(req.user.id, radiusKm);
+    } else {
+      interventions = await interventionService.findByTechnician(req.user.id);
+    }
   } else {
     interventions = await interventionService.findByClient(req.user.id);
     if (siteId) {
@@ -49,11 +55,11 @@ export async function getInterventionHistory(req, res) {
 
 export async function createIntervention(req, res) {
   const { title, description, site } = req.body;
-  
+
   if (!title || String(title).trim().length < 2) throw badRequest('Title must contain at least 2 characters');
   if (!description || String(description).trim().length < 10) throw badRequest('Description must contain at least 10 characters');
   if (!site) throw badRequest('Site is required');
-  
+
   const intervention = await interventionService.create({
     title: String(title).trim(),
     description: String(description).trim(),
@@ -66,49 +72,48 @@ export async function createIntervention(req, res) {
       status: 'notAssigned'
     }]
   });
-  
+
   res.status(201).json({ success: true, intervention });
 }
 
 export async function updateIntervention(req, res) {
   const { title, description } = req.body;
   const updates = {};
-  
+
   if (title !== undefined) {
     const trimmed = String(title).trim();
     if (trimmed.length < 2) throw badRequest('Title must contain at least 2 characters');
     updates.title = trimmed;
   }
-  
+
   if (description !== undefined) {
     const trimmed = String(description).trim();
     if (trimmed.length < 10) throw badRequest('Description must contain at least 10 characters');
     updates.description = trimmed;
   }
-  
+
   if (Object.keys(updates).length === 0) throw badRequest('Provide title or description to update');
-  
+
   const intervention = await interventionService.update(req.params.id, updates);
   if (!intervention) throw notFound('Intervention not found');
-  
+
   res.json({ success: true, intervention });
 }
 
 export async function assignTechnician(req, res) {
   const { technicianId } = req.body;
-  
+
   if (!technicianId) throw badRequest('Technician ID is required');
-  
+
   const intervention = await interventionService.assignTechnician(req.params.id, technicianId, req.user.id);
   if (!intervention) throw notFound('Intervention not found');
-  
+
   res.json({ success: true, intervention });
 }
 
 export async function takeIntervention(req, res) {
   const technicianId = req.user.id;
 
-  
   const activeInterventions = await interventionService.findByTechnicianActive(technicianId);
   if (activeInterventions.length > 0) {
     throw badRequest('You already have an active intervention. Complete it first.');
@@ -151,20 +156,20 @@ export async function clearNotes(req, res) {
 }
 export async function updateInterventionStatus(req, res) {
   const { status } = req.body;
-  
+
   if (!['notAssigned', 'assigned', 'in_progresse', 'done'].includes(status)) {
     throw badRequest('Invalid status');
   }
-  
+
   const intervention = await interventionService.updateStatus(req.params.id, status, req.user.id);
   if (!intervention) throw notFound('Intervention not found');
-  
+
   res.json({ success: true, intervention });
 }
 
 export async function deleteIntervention(req, res) {
   const intervention = await interventionService.delete(req.params.id);
   if (!intervention) throw notFound('Intervention not found');
-  
+
   res.json({ success: true, message: 'Intervention deleted successfully' });
 }
