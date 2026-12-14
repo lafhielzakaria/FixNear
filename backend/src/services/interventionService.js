@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import Intervention from '../models/Intervention.js';
 import Site from '../models/Site.js';
-import { notFound } from '../middleware/errors/httpErrors.js';
+import User from '../models/User.js';
+import { badRequest, notFound } from '../middleware/errors/httpErrors.js';
 
 export const interventionService = {
   findByClient: async clientId => {
@@ -80,6 +81,35 @@ export const interventionService = {
       { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
       { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
       { $sort: { createdAt: -1 } }
+    ]);
+  },
+
+  findNearbyUnassigned: async (technicianId, radiusKm = 50) => {
+    const technician = await User.findById(technicianId).select('location').lean();
+    if (!technician?.location) {
+      throw badRequest('Your location is unavailable. Allow location access and try again.');
+    }
+
+    return Intervention.aggregate([
+      {
+        $geoNear: {
+          near: technician.location,
+          distanceField: 'distanceMeters',
+          maxDistance: radiusKm * 1000,
+          spherical: true,
+          query: {
+            status: 'notAssigned',
+            technicianId: null
+          }
+        }
+      },
+      { $lookup: { from: 'sites', localField: 'site', foreignField: '_id', as: 'site' } },
+      { $unwind: { path: '$site', preserveNullAndEmptyArrays: true } },
+      { $lookup: { from: 'users', localField: 'technicianId', foreignField: '_id', as: 'technicianId' } },
+      { $unwind: { path: '$technicianId', preserveNullAndEmptyArrays: true } },
+      { $addFields: { distanceKm: { $divide: ['$distanceMeters', 1000] } } },
+      { $sort: { distanceMeters: 1 } },
+      { $limit: 5 }
     ]);
   },
 
