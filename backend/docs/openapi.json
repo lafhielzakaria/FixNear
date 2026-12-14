@@ -589,7 +589,7 @@
           "Interventions"
         ],
         "summary": "List interventions for current user",
-        "description": "Client receives own interventions; technician receives assigned interventions. Technician may use status=notAssigned to list unassigned interventions.",
+        "description": "Clients receive their own interventions. Technicians receive assigned interventions; with status=notAssigned, they receive up to five open interventions nearest to their saved location.",
         "security": [
           {
             "BearerAuth": []
@@ -611,6 +611,17 @@
               "type": "string"
             },
             "description": "Client-side site filter"
+          },
+          {
+            "in": "query",
+            "name": "radiusKm",
+            "schema": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 50,
+              "default": 50
+            },
+            "description": "Search radius in kilometers for a technician's unassigned interventions. Valid range: 0.1–50 km."
           }
         ],
         "responses": {
@@ -1026,6 +1037,55 @@
         "responses": {
           "200": {
             "description": "Note deleted"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/auth/location": {
+      "patch": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Update the current technician location",
+        "description": "Stores the technician's current browser location as a GeoJSON Point. Only technicians may call this endpoint.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "location"
+                ],
+                "properties": {
+                  "location": {
+                    "$ref": "#/components/schemas/GeoPoint"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Technician location updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
